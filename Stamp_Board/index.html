@@ -226,6 +226,13 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--tx);outline-o
 .link:hover{color:var(--tx)}
 pre.ooc{margin:0;max-height:62vh;overflow:auto;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font:400 13px/1.7 var(--font);scrollbar-width:thin}
 #peek{width:580px}
+.saved{width:420px;max-height:calc(100vh - 32px);background:rgba(255,255,255,.95)}
+.sv-tip{margin:0 0 10px;font-size:12.5px;color:var(--mut)}
+.sv-item{margin:0 0 14px}
+.sv-item img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px rgba(27,28,26,.12);-webkit-touch-callout:default}
+.sv-item figcaption{display:flex;gap:8px;margin-top:8px}
+.sv-item .mini{flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
+.sv-all{width:100%}
 .btn.ic{width:36px;padding:0;font:italic 600 17px/1 "Bodoni Moda","Gowun Batang",serif}
 .help{width:660px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2)}
 .help-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 20px 20px}
@@ -428,6 +435,11 @@ pre.ooc{margin:0;max-height:62vh;overflow:auto;white-space:pre-wrap;word-break:k
   </div></article>
   <div class="out" id="out"></div>
 </main>
+
+<div class="pip saved" id="saved" role="dialog" aria-label="저장" hidden>
+  <div class="pip-bar"><b>저장</b><button class="pip-x" type="button" aria-label="닫기" title="닫기 (Esc)">×</button></div>
+  <div class="pip-body"><p class="sv-tip">그림을 길게 눌러도 저장</p><div id="savedList"></div></div>
+</div>
 
 <div class="pip help" id="help" role="dialog" aria-label="할 수 있는 것" hidden>
   <div class="pip-bar"><b>할 수 있는 것</b><button class="pip-x" type="button" aria-label="닫기" title="닫기 (Esc)">×</button></div>
@@ -1368,7 +1380,7 @@ async function pngFontCss(text){
   }
   return res.join('\n');
 }
-function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name.replace(/[\\/:*?"<>|]/g,'_');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name.replace(/[\\/:*?"<>|]/g,'_');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 const stem=b=>'stamp-board'+(b&&b.taker?'-'+b.taker:'');
 function cleanCopy(el){const c=el.cloneNode(true);c.classList.remove('drop');c.removeAttribute('data-k');c.querySelectorAll('.sb-edit').forEach(x=>x.remove());c.querySelectorAll('.sb-wish').forEach(x=>x.removeAttribute('title'));c.querySelectorAll('[data-name-edit],.sb-ep.st').forEach(x=>{x.removeAttribute('data-name-edit');x.removeAttribute('tabindex');x.removeAttribute('title')});c.querySelectorAll('[contenteditable]').forEach(x=>{x.removeAttribute('contenteditable');x.removeAttribute('spellcheck');x.removeAttribute('data-n')});c.querySelectorAll('.dk .h').forEach(h=>h.remove());c.querySelectorAll('.dk').forEach(d=>{d.classList.remove('on');d.removeAttribute('data-d')});return c}
 let pngPart=['board','scene'].includes(load('part','all'))?load('part','all'):'all';
@@ -1397,6 +1409,25 @@ async function makePng(el,which){
     return await htmlToImage.toBlob(frame,opt);
   }finally{holder.remove()}
 }
+const TOUCH=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const toDataUrl=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+let savedFiles=[];
+async function showSaved(list){   // list = [{blob, name}]
+  savedFiles=list.map(x=>new File([x.blob],x.name,{type:'image/png'}));
+  const share=!!(navigator.canShare&&navigator.canShare({files:savedFiles.slice(0,1)}));
+  const urls=await Promise.all(list.map(x=>toDataUrl(x.blob)));   // blob 주소는 앱 안 브라우저가 못 받아서 data 주소로
+  $('savedList').innerHTML=list.map((x,i)=>`<figure class="sv-item"><img src="${urls[i]}" alt="${esc(x.name)}"><figcaption>${share?`<button class="mini" type="button" data-share="${i}">사진에 저장</button>`:''}<a class="mini" href="${urls[i]}" download="${esc(x.name)}">파일로 받기</a></figcaption></figure>`).join('')
+    +(share&&list.length>1?`<button class="mini sv-all" type="button" data-share="all">모두 사진에 저장</button>`:'');
+  const box=$('saved');box.hidden=false;
+  box.style.left=Math.max(16,(innerWidth-box.offsetWidth)/2)+'px';box.style.top=Math.max(16,(innerHeight-box.offsetHeight)/2)+'px';
+}
+$('savedList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-share]');if(!b)return;
+  const files=b.dataset.share==='all'?savedFiles:[savedFiles[+b.dataset.share]];
+  try{await navigator.share({files})}catch(err){if(err&&err.name!=='AbortError')say('공유 창을 열지 못했어요. 그림을 길게 눌러 저장해 주세요.',6000)}
+});
+$('saved').querySelector('.pip-x').addEventListener('click',()=>{$('saved').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('saved').hidden=true});
 $('savePng').onclick=async()=>{
   if(saving||!boards.length)return;
   epCommit();
@@ -1410,13 +1441,17 @@ $('savePng').onclick=async()=>{
       if(pngPart!=='board'&&has)jobs.push([c,'scene',stem(boards[i])+'-에피소드']);
     });
     if(!jobs.length){say('저장할 에피소드가 없어요.',4000);return}
+    const made=[];
     for(let n=0;n<jobs.length;n++){
       say('만드는 중…'+(jobs.length>1?' '+(n+1)+'/'+jobs.length:''));
       let name=jobs[n][2];used[name]=(used[name]||0)+1;if(used[name]>1)name+='-'+used[name];
-      download(await makePng(jobs[n][0],jobs[n][1]),name+'.png');
+      const blob=await makePng(jobs[n][0],jobs[n][1]);
+      if(TOUCH||window.__forceTouch){made.push({blob,name:name+'.png'});continue}
+      download(blob,name+'.png');
       if(n<jobs.length-1)await new Promise(r=>setTimeout(r,400));
     }
-    say(jobs.length>1?jobs.length+'개 파일로 저장했어요.':'저장했어요.',4000);
+    if(made.length){say('');await showSaved(made)}
+    else say(jobs.length>1?jobs.length+'개 파일로 저장했어요.':'저장했어요.',4000);
   }catch(err){say('PNG를 만들지 못했어요. '+(err&&err.message||''))}
   finally{lockSave(false)}
 };
