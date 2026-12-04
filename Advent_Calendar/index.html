@@ -471,6 +471,8 @@ function palette(c){
   const memoInks=raw.map(k=>fixInk(k,MEMO,2.6));
   return {paper,raw,inks,on,inn,perf:`rgba(${rgb(on).join(',')},.42)`,
     tones:byLum([on,...inks].filter(k=>con(k,inn)>=1.6)), memoInks, memoTones:byLum(memoInks), stkTones:byLum(inks),
+    // 목록 이모지: 달력과 같은 잉크. 어두운 종이면 크림이 밝은 목록 바탕에 묻히니 크림 자리에 종이색
+    listTones:dark?byLum([paper,...inks]):byLum([on,...inks].filter(k=>con(k,inn)>=1.6)),
     shape:d.shape||shapeOf(c.shape), tf:d.tf||'base', motif:d.motif||motifOf(c.motif), foot:d.foot||footOf(c.foot),
     seed:(hash([c.from,c.name,c.paper,c.inks].join('|'))+(d.mix|0)*7919)>>>0};
 }
@@ -725,7 +727,7 @@ function listHtml(c){
   return `<article class="al" data-tf="${p.tf}" data-key="${esc(c.key)}" data-wrap="${view.wrap==='char'?'char':'word'}" style="--paper:${p.paper};--on:${p.on};--i1:${p.inks[0]}">
 <div class="al-head"><h3>${esc(c.name||'Advent Calendar')}</h3><span>${c.to?`<i>TO</i>${esc(c.to)}`:''}${c.from?`<i>FROM</i>${esc(c.from)}`:''}</span></div>
 ${c.card?`<p class="al-card">${br(c.card)}</p>`:''}
-<div class="al-body">${c.doors.map(d=>`<div class="al-row" data-n="${d.n}"><span class="al-n" style="--k:${p.memoInks[d.n%3]}">${d.n}${d.star?`<i class="al-st" aria-label="공들인 칸">★</i>`:''}</span><span class="al-it">${pic(d.e,p.memoTones)}${esc(d.item)}</span>${d.note?`<span class="al-nt">${br(d.note)}</span>`:''}</div>`).join('')}</div>
+<div class="al-body">${c.doors.map(d=>`<div class="al-row" data-n="${d.n}"><span class="al-n" style="--k:${p.memoInks[d.n%3]}">${d.n}${d.star?`<i class="al-st" aria-label="공들인 칸">★</i>`:''}</span><span class="al-it">${pic(d.e,p.listTones)}${esc(d.item)}</span>${d.note?`<span class="al-nt">${br(d.note)}</span>`:''}</div>`).join('')}</div>
 </article>`;
 }
 // 화면이 좁으면 캘린더를 통째로 줄여 보여 준다(저장물은 늘 제 크기)
