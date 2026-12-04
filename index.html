@@ -110,6 +110,13 @@ body { min-height: 100vh; background: var(--c0); color: var(--c4); font-family: 
   </div>
 
   <ol class="list">
+    <li data-tags="기록" data-keywords="어드벤트 캘린더 advent 달력 12월 크리스마스 선물 쪽지 쿠폰 문 칸 24 서로 NPC">
+      <a class="item" href="Advent_Calendar/index.html">
+        <div class="pic" data-icon="advent" aria-hidden="true"></div>
+        <div><p class="name">ADVENT CALENDAR</p><p class="what">스물네 칸 어드벤트 캘린더 · 칸마다 든 것과 쪽지</p></div>
+        <div class="tags"></div>
+      </a>
+    </li>
     <li data-tags="기록" data-keywords="도장 도장판 참 잘했어요 칭찬 스티커 스티커판 소원 쿠폰 메모 장면 서로 NPC">
       <a class="item" href="Stamp_Board/index.html">
         <div class="pic" data-icon="stamp" aria-hidden="true"></div>
@@ -207,6 +214,32 @@ document.getElementById('count').textContent = String(rows.length);
 
 // 도트 그림 — 24×24 칸. 글자 하나가 한 칸, "." 은 빈칸, 나머지는 pal 의 색. 같은 색이 가로로 이어지면 한 사각형으로 그린다.
 const ICONS = {
+  advent: { pal: { n:'#243b6b', y:'#f2b84b', w:'#fbf3e4', r:'#e8654f', p:'#f3c9cf' }, rows: [
+    '........................',
+    '........................',
+    '...........nn...........',
+    '.........nnnnnn.........',
+    '.......nnnnnnnnnn.......',
+    '.....nnnnnnnnnnnnnn.....',
+    '...nnnnnnnnnnnnnnnnnn...',
+    '..nnnnnnnnnnnnnnnnnnnn..',
+    '..nyyyyynwwwnrrrrnpppn..',
+    '..nyyyyynwwwnrrrrnpppn..',
+    '..nyyyyynwwwnrrrrnpppn..',
+    '..nyyyyynnnnnrrrrnnnnn..',
+    '..nyyyyynpppnrrrrnyyyn..',
+    '..nnnnnnnpppnnnnnnyyyn..',
+    '..nwwwnnnpppnwwwwnyyyn..',
+    '..nwwwnnnnnnnwwwwnnnnn..',
+    '..nwwwnrrrrrnwwwwnpppn..',
+    '..nnnnnrrrrrnnnnnnpppn..',
+    '..nyyynrrrrrnyyyynpppn..',
+    '..nyyynnnnnnnyyyynnnnn..',
+    '..nyyynwwwwwnyyyynrrrn..',
+    '..nnnnnnnnnnnnnnnnnnnn..',
+    '........................',
+    '........................',
+  ] },
   stamp: { pal: { r:'#d0453a', w:'#fffaf2' }, rows: [
     '........................',
     '........................',
